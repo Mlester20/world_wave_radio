@@ -58,7 +58,7 @@ export default function DeleteUserForm() {
             <Dialog open={confirming} onOpenChange={(open) => !open && closeModal()}>
                 <DialogContent
                     className="max-w-[440px] rounded-2xl border border-border bg-card p-6 ring-0 sm:max-w-[440px]"
-                    overlayClassName="bg-background/85 supports-backdrop-filter:backdrop-blur-none"
+                    overlayClassName="bg-slate-900/40 dark:bg-background/85 supports-backdrop-filter:backdrop-blur-none"
                     showCloseButton={false}
                 >
                     <form onSubmit={deleteUser} noValidate>

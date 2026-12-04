@@ -1,0 +1,17 @@
+{
+    "We could not send the verification email. Please try again later.": "Hindi namin naipadala ang verification email. Subukan ulit mamaya.",
+    "Too many password reset requests. Please try again later.": "Masyadong maraming hiling na i-reset ang password. Subukan ulit mamaya.",
+    "Please wait before requesting another verification email.": "Maghintay muna bago humiling ng panibagong verification email.",
+    "Hello!": "Kumusta!",
+    "Regards,": "Lubos na gumagalang,",
+    "Verify Email Address": "I-verify ang Email Address",
+    "Please click the button below to verify your email address.": "Pindutin ang button sa ibaba para i-verify ang email address mo.",
+    "If you did not create an account, no further action is required.": "Kung hindi ikaw ang gumawa ng account, wala kang kailangang gawin.",
+    "Reset Password Notification": "Pag-reset ng Password",
+    "You are receiving this email because we received a password reset request for your account.": "Natanggap mo ang email na ito dahil may humiling na i-reset ang password ng account mo.",
+    "Reset Password": "I-reset ang Password",
+    "This password reset link will expire in :count minutes.": "Mag-e-expire ang link na ito pagkalipas ng :count minuto.",
+    "If you did not request a password reset, no further action is required.": "Kung hindi ikaw ang humiling nito, wala kang kailangang gawin.",
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Kung ayaw gumana ng button na \":actionText\", kopyahin ang URL sa ibaba\nat i-paste sa web browser mo:",
+    "All rights reserved.": "Nakalaan ang lahat ng karapatan."
+}

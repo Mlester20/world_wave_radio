@@ -24,7 +24,7 @@ export default function RecentlyPlayed() {
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-3xl font-bold text-text">{t('recentlyPlayed.title')}</h1>
-                        <p className="text-muted-foreground mt-1">{recentlyPlayed.length} {recentlyPlayed.length === 1 ? 'station' : 'stations'}</p>
+                        <p className="text-muted-foreground mt-1">{t('recentlyPlayed.count', { count: recentlyPlayed.length })}</p>
                     </div>
                     {recentlyPlayed.length > 0 && (
                         <Button
@@ -44,11 +44,11 @@ export default function RecentlyPlayed() {
                         <Radio className="w-16 h-16 text-muted-foreground mx-auto mb-6 opacity-50" />
                         <h2 className="text-xl font-medium text-text mb-2">{t('recentlyPlayed.empty')}</h2>
                         <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                            Stations you play will appear here automatically.
+                            {t('recentlyPlayed.emptyHint')}
                         </p>
                         <Button render={<Link href={route('discover')} />} nativeButton={false} className="w-full sm:w-auto">
                             <Radio className="w-4 h-4 mr-2" />
-                            {t('recentlyPlayed.goToDiscover') || 'Go to Discover'}
+                            {t('recentlyPlayed.goToDiscover')}
                         </Button>
                     </div>
                 ) : (

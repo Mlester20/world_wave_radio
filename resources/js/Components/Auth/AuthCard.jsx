@@ -1,7 +1,10 @@
 import { Children } from 'react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export function AuthCard({ children, className }) {
+    const { t } = useTranslation();
+
     return (
         <div className={cn(
             'max-w-[504px] w-full mx-auto rounded-2xl p-0 overflow-hidden shadow-2xl border border-border bg-surface',
@@ -16,7 +19,7 @@ export function AuthCard({ children, className }) {
                     </div>
                     <div>
                         <p className="text-lg font-semibold text-text">WorldWave</p>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider">RADIO WITHOUT BORDERS</p>
+                        <p className="text-xs text-muted-foreground uppercase tracking-wider">{t('app.logoCaption')}</p>
                     </div>
                 </div>
             </div>

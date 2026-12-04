@@ -68,7 +68,7 @@ export function ForgotForm({ onClose }) {
                 type="email"
                 autoComplete="email"
                 inputMode="email"
-                placeholder="you@example.com"
+                placeholder={t('auth.emailPlaceholder')}
                 error={errors.email?.message}
                 required
                 {...register('email')}

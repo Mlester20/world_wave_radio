@@ -13,6 +13,9 @@ const rgb = (v) => `rgb(${v} / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
 export default {
+    // The theme button decides, not the operating system
+    darkMode: 'class',
+
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',

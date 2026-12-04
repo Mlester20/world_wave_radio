@@ -1,9 +1,11 @@
-import { Compass, Heart, Clock, AudioLines, ChevronRight, Lock, Search } from 'lucide-react';
+import { Compass, Heart, Clock, AudioLines, ChevronRight, Lock, Search, Moon, Sun } from 'lucide-react';
 import { Link, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { useAuthModal } from '@/Store/Context/AuthModalContext';
+import { useTheme } from '@/Store/Context/ThemeContext';
+import { LANGUAGES } from '@/i18n';
 
 const NAV_ITEMS = [
     { route: 'discover', paths: ['/', '/discover'], label: 'sidebar.discover', icon: Compass },
@@ -28,7 +30,8 @@ const HEADING = 'mb-3 px-2 text-[11px] font-semibold uppercase tracking-wide tex
 
 /** Inner sidebar content — used by both desktop <aside> and mobile SheetContent. */
 export function SidebarContent({ genrePills = DEFAULT_GENRE_PILLS }) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const { theme, toggleTheme } = useTheme();
     const { props, url } = usePage();
     const { auth, countries, filters } = props;
     const { open: openAuth } = useAuthModal();
@@ -172,6 +175,32 @@ export function SidebarContent({ genrePills = DEFAULT_GENRE_PILLS }) {
                         ))}
                     </div>
                 </div>
+            </div>
+
+            {/* Language and theme for screens where the topbar hides them */}
+            <div className="flex shrink-0 items-center gap-2 border-t border-border px-6 pt-4 lg:hidden">
+                {LANGUAGES.map(({ code, label }) => (
+                    <button
+                        key={code}
+                        type="button"
+                        onClick={() => i18n.changeLanguage(code)}
+                        className={cn(
+                            'h-9 rounded-lg border px-3 text-xs',
+                            i18n.resolvedLanguage === code ? 'border-primary/30 bg-primary/15 text-primary' : 'border-border text-muted-foreground'
+                        )}
+                        aria-pressed={i18n.resolvedLanguage === code}
+                    >
+                        {label}
+                    </button>
+                ))}
+                <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-text"
+                    aria-label={t(theme === 'dark' ? 'topbar.lightTheme' : 'topbar.darkTheme')}
+                >
+                    {theme === 'dark' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                </button>
             </div>
 
             {/* Footer — shrink-0, outside the scroll area */}

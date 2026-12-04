@@ -1,20 +1,12 @@
-import { Search, LayoutGrid, List, Moon, Sun, ChevronDown, User, LogOut, ShieldCheck, Menu, Check } from 'lucide-react';
+import { LayoutGrid, List, Moon, Sun, ChevronDown, User, LogOut, ShieldCheck, Menu, Check } from 'lucide-react';
 import { Link, usePage, router } from '@inertiajs/react';
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { Input } from '@/Components/ui/input';
+import { SearchBar } from '@/Components/Shell/SearchBar';
 import { useAuthModal } from '@/Store/Context/AuthModalContext';
 import { useTheme } from '@/Store/Context/ThemeContext';
 import { useTranslation } from 'react-i18next';
-
-/** True on Apple platforms — drives the ⌘K vs Ctrl K hint (not translatable). */
-const IS_APPLE =
-    typeof navigator !== 'undefined' &&
-    (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || '') ||
-        /Mac/.test(navigator.userAgent || ''));
-
-/** Add a language here once its locale file exists in i18n/locales. */
-const LANGUAGES = [{ code: 'en', label: 'English' }];
+import { LANGUAGES } from '@/i18n';
 
 export function Topbar({ onMenuClick }) {
     const { t, i18n } = useTranslation();
@@ -22,12 +14,10 @@ export function Topbar({ onMenuClick }) {
     const page = usePage();
     const { open: openAuth } = useAuthModal();
     const { theme, toggleTheme } = useTheme();
-    const [searchQuery, setSearchQuery] = useState('');
     const [showUserMenu, setShowUserMenu] = useState(false);
     const [showLanguageMenu, setShowLanguageMenu] = useState(false);
     const languageMenuRef = useRef(null);
-    const language = (i18n.resolvedLanguage || 'en').slice(0, 2);
-    const searchRef = useRef(null);
+    const language = i18n.resolvedLanguage || 'en';
     const userMenuRef = useRef(null);
 
     const isDiscover = page.component === 'Discover';
@@ -36,10 +26,6 @@ export function Topbar({ onMenuClick }) {
     const viewMode = page.url.split('view=')[1]?.split('&')[0] || 'grid';
 
     const handleKeyDown = (e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-            e.preventDefault();
-            searchRef.current?.focus();
-        }
         if (e.key === 'Escape') {
             setShowUserMenu(false);
             setShowLanguageMenu(false);
@@ -64,11 +50,6 @@ export function Topbar({ onMenuClick }) {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    const handleSearch = (e) => {
-        e.preventDefault();
-        router.visit(route('discover', { q: searchQuery }), { preserveState: true });
-    };
-
     const handleViewModeChange = (mode) => {
         const url = new URL(page.url, window.location.origin);
         url.searchParams.set('view', mode);
@@ -87,29 +68,11 @@ export function Topbar({ onMenuClick }) {
             <button
                 onClick={onMenuClick}
                 className="lg:hidden p-2 rounded-lg text-muted-foreground hover:text-text hover:bg-surface-2 transition-colors"
-                aria-label="Open menu"
+                aria-label={t('topbar.openMenu')}
             >
                 <Menu className="w-6 h-6" />
             </button>
-            <form onSubmit={handleSearch} className="relative min-w-0 flex-1">
-                <div className="relative">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-[18px] h-[18px] pointer-events-none" aria-hidden="true" />
-                    <Input
-                        ref={searchRef}
-                        type="search"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder={t('topbar.searchPlaceholder')}
-                        aria-label={t('topbar.searchPlaceholder')}
-                        autoComplete="off"
-                        className="h-11 pl-12 pr-16 text-[13px] md:text-[13px] bg-card dark:bg-card border-border text-text placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
-                    />
-                    <kbd className="absolute right-3 top-1/2 -translate-y-1/2 text-xs px-2 py-0.5 bg-surface border border-border rounded text-muted-foreground hidden sm:block pointer-events-none">
-                        {IS_APPLE ? '⌘K' : 'Ctrl K'}
-                    </kbd>
-                </div>
-
-            </form>
+            <SearchBar />
 
             <div className="flex items-center gap-2 xl:gap-4">
                 {isDiscover && (
@@ -136,7 +99,7 @@ export function Topbar({ onMenuClick }) {
                     type="button"
                     onClick={toggleTheme}
                     className="hidden h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-text transition-colors hover:bg-surface-2 sm:flex"
-                    aria-label={t('topbar.themeToggle')}
+                    aria-label={t(theme === 'dark' ? 'topbar.lightTheme' : 'topbar.darkTheme')}
                 >
                     {theme === 'dark' ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}
                 </button>
@@ -151,7 +114,7 @@ export function Topbar({ onMenuClick }) {
                         aria-label={t('topbar.language')}
                         aria-expanded={showLanguageMenu}
                     >
-                        <span className="font-medium uppercase">{language}</span>
+                        <span className="font-medium">{LANGUAGES.find(({ code }) => code === language)?.short}</span>
                         <ChevronDown className="w-3.5 h-3.5" />
                     </button>
                     {showLanguageMenu && (
@@ -183,7 +146,7 @@ export function Topbar({ onMenuClick }) {
                         <button
                             onClick={() => setShowUserMenu(!showUserMenu)}
                             className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-muted-foreground hover:text-text hover:bg-surface-2 transition-colors"
-                            aria-label="User menu"
+                            aria-label={t('topbar.userMenu')}
                             aria-expanded={showUserMenu}
                         >
                             <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
@@ -206,7 +169,7 @@ export function Topbar({ onMenuClick }) {
                                     onClick={() => setShowUserMenu(false)}
                                 >
                                     <User className="w-4 h-4" />
-                                    Profile
+                                    {t('topbar.profile')}
                                 </Link>
                                 {!auth.user.email_verified && (
                                     <button
@@ -214,10 +177,10 @@ export function Topbar({ onMenuClick }) {
                                             openAuth('verify');
                                             setShowUserMenu(false);
                                         }}
-                                        className="flex items-center gap-2 px-4 py-2 text-sm text-primary hover:bg-primary-soft transition-colors w-full text-left"
+                                        className="flex items-center gap-2 px-4 py-2 text-sm text-primary hover:bg-primary/10 transition-colors w-full text-left"
                                     >
                                         <ShieldCheck className="w-4 h-4" />
-                                        Verify Email
+                                        {t('topbar.verifyEmail')}
                                     </button>
                                 )}
                                 <form onSubmit={(e) => { e.preventDefault(); router.post('/logout'); }}>
@@ -226,7 +189,7 @@ export function Topbar({ onMenuClick }) {
                                         className="flex items-center gap-2 px-4 py-2 text-sm text-danger hover:bg-surface-2 transition-colors w-full text-left"
                                     >
                                         <LogOut className="w-4 h-4" />
-                                        Sign Out
+                                        {t('topbar.signOut')}
                                     </button>
                                 </form>
                             </div>

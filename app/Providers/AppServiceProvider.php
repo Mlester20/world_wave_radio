@@ -31,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('verification.resend', function ($request) {
             return $request->user()
                 ? Limit::perMinute(1)->by($request->user()->id)
-                    ->response(fn () => back()->withErrors(['email' => 'Please wait before requesting another verification email.']))
+                    ->response(fn () => back()->withErrors(['email' => __('Please wait before requesting another verification email.')]))
                 : Limit::perMinute(1)->by($request->ip());
         });
 

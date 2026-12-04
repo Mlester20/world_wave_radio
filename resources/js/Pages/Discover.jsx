@@ -5,12 +5,15 @@ import { cn } from '@/lib/utils';
 import { X, ChevronRight, Radio, SlidersHorizontal } from 'lucide-react';
 import { StationCard } from '@/Components/Station/StationCard';
 import { Button } from '@/Components/ui/button';
+import { StationSkeleton } from '@/Components/Station/StationSkeleton';
+import { useStationLoading } from '@/lib/useStationLoading';
 
 export default function Discover({ stations, filters, countries, tags, stats, upstream_error }) {
     const { t } = useTranslation();
     const page = usePage();
     const [localFilters, setLocalFilters] = useState(filters);
     const [showFilters, setShowFilters] = useState(false);
+    const loading = useStationLoading();
     // viewMode is now controlled by Topbar via URL params
     const viewMode = page.url.split('view=')[1]?.split('&')[0] || 'grid';
 
@@ -87,6 +90,17 @@ export default function Discover({ stations, filters, countries, tags, stats, up
 
     const countryName = (code) => countries.find((c) => c.code === code)?.name ?? code;
 
+    // The heading says what the list below is showing
+    const heading = (() => {
+        if (filters.q) return t('discover.titleSearch', { query: filters.q });
+        const tag = filters.tag && filters.tag.replace(/(^|\s)\p{L}/gu, (letter) => letter.toUpperCase());
+        const country = filters.country && countryName(filters.country);
+        if (tag && country) return t('discover.titleTagCountry', { tag, country });
+        if (tag) return t('discover.titleTag', { tag });
+        if (country) return t('discover.titleCountry', { country });
+        return t(filters.live ? 'discover.title' : 'discover.titleAll');
+    })();
+
     const chips = [
         filters.q && { key: 'q', label: filters.q, remove: { q: '' } },
         filters.country && { key: 'country', label: countryName(filters.country), remove: { country: null } },
@@ -129,7 +143,7 @@ export default function Discover({ stations, filters, countries, tags, stats, up
 
     return (
         <>
-            <Head title={t('discover.title')} />
+            <Head title={heading} />
 
             {/* Filter row — second line of the header, pinned while the page scrolls */}
             <div className="sticky -top-4 z-20 -mx-4 -mt-4 flex min-h-[66px] items-center gap-4 border-b border-border bg-background px-4 py-2 md:-top-6 md:-mx-6 md:-mt-6 md:px-6 xl:-mx-8 xl:px-8">
@@ -170,7 +184,7 @@ export default function Discover({ stations, filters, countries, tags, stats, up
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <p className="text-[11px] font-semibold uppercase text-primary">{t('discover.kicker')}</p>
-                        <h1 className="mt-1 text-[26px] font-semibold leading-8 text-text">{t('discover.title')}</h1>
+                        <h1 className="mt-1 text-[26px] font-semibold leading-8 text-text">{heading}</h1>
                         <p className="mt-0.5 text-xs text-muted-foreground">{t('discover.subtitle')}</p>
                     </div>
                     <p className="flex h-[30px] items-center gap-2.5 rounded-full border border-amber/30 bg-amber/10 px-3 pr-11 text-[11px] text-amber">
@@ -331,7 +345,14 @@ export default function Discover({ stations, filters, countries, tags, stats, up
 
                 {/* Stations Grid/List */}
                 <div className={cn(viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-5' : 'space-y-2')}>
-                    {stations.data.length > 0 ? (
+                    {loading ? (
+                        <>
+                            <p className="sr-only" role="status">{t('discover.loading')}</p>
+                            {Array.from({ length: 6 }, (_, index) => (
+                                <StationSkeleton key={index} viewMode={viewMode} />
+                            ))}
+                        </>
+                    ) : stations.data.length > 0 ? (
                         stations.data.map((station) => (
                             <StationCard
                                 key={station.stationuuid}
@@ -359,7 +380,7 @@ export default function Discover({ stations, filters, countries, tags, stats, up
                         {t(filters.live ? 'discover.showingLive' : 'discover.showing', { from, to, total })}
                     </p>
                     {stations.last_page > 1 && (
-                        <nav className="flex items-center gap-1" aria-label="Pagination">
+                        <nav className="flex items-center gap-1" aria-label={t('discover.pagination')}>
                             {pageItems.map((item) =>
                                 typeof item === 'string' ? (
                                     <span key={item} className="px-1 text-xs text-muted-foreground">…</span>

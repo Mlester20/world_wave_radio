@@ -30,7 +30,7 @@ export default function ConfirmPassword() {
                         <div className="space-y-1.5">
                             <h2 className="text-[28px] font-semibold text-text">{t('auth.confirmPassword')}</h2>
                             <p className="text-muted-foreground text-sm">
-                                This is a secure area of the application. Please confirm your password before continuing.
+                                {t('auth.confirmPasswordIntro')}
                             </p>
                         </div>
 

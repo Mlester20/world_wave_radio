@@ -2,6 +2,7 @@ import { useState, useId, forwardRef } from 'react';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 import { AuthField } from './AuthField';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export const PasswordInput = forwardRef(function PasswordInput({
     label,
@@ -16,6 +17,7 @@ export const PasswordInput = forwardRef(function PasswordInput({
     autoComplete = 'current-password',
     ...props
 }, ref) {
+    const { t } = useTranslation();
     const [showPassword, setShowPassword] = useState(false);
     const [isFocused, setIsFocused] = useState(false);
 
@@ -62,7 +64,7 @@ export const PasswordInput = forwardRef(function PasswordInput({
                         isFocused && 'text-text',
                         'text-muted-foreground'
                     )}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
                     aria-pressed={showPassword}
                 >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}

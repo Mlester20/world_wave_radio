@@ -5,28 +5,11 @@ import { useFavorites } from '@/Store/Context/FavoritesContext';
 import { StationArt } from '@/Components/Station/StationArt';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { VolumeSlider } from './VolumeSlider';
+import { playerCaption } from './playerCaption';
 import { useState, useEffect, useRef } from 'react';
 
-const SLEEP_MINUTES = [null, 10, 20, 30, 45, 60, 90, 120];
-
-function VolumeSlider({ level, onChange, label, className }) {
-    return (
-        <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.05"
-            value={level}
-            onChange={(e) => onChange(parseFloat(e.target.value))}
-            style={{ background: `linear-gradient(to right, rgb(var(--ww-primary)) ${level * 100}%, rgb(var(--ww-surface-3)) ${level * 100}%)` }}
-            className={cn(
-                'h-1 cursor-pointer appearance-none rounded-full [&::-moz-range-thumb]:h-2.5 [&::-moz-range-thumb]:w-2.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-text [&::-webkit-slider-thumb]:h-2.5 [&::-webkit-slider-thumb]:w-2.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-text',
-                className
-            )}
-            aria-label={label}
-        />
-    );
-}
+const SLEEP_MINUTES = [null, 15, 30, 45, 60, 90];
 
 function QueueList({ queue, current, onSelect, emptyText }) {
     if (queue.length === 0) {
@@ -75,6 +58,7 @@ export function PlayerBar() {
         toggleRepeat,
         setSleepTimer,
         openQueue,
+        openNowPlaying,
         playNext,
         playPrevious,
     } = usePlayer();
@@ -119,14 +103,6 @@ export function PlayerBar() {
     const isLoading = status === 'loading' || status === 'buffering';
     const isError = status === 'error';
 
-    const caption = {
-        idle: () => t('player.pressPlay'),
-        loading: () => t('player.connecting'),
-        buffering: () => t('player.buffering'),
-        playing: () => t(current?.bitrate >= 128 ? 'player.streamingQuality' : 'player.streamingLive'),
-        paused: () => t('player.paused'),
-        error: () => t(`player.errors.${error ?? 'unsupported'}`),
-    }[status];
     const remainingSleep = sleepEndsAt ? Math.max(0, sleepEndsAt - Date.now()) : 0;
     const isFavoriteStation = current ? isFavorite(current.stationuuid) : false;
     const level = muted ? 0 : volume;
@@ -136,15 +112,9 @@ export function PlayerBar() {
         ? [current.country, (current.tags || '').split(',').filter(Boolean).slice(0, 2).map((tag) => tag.trim()).join(' / ')]
               .filter(Boolean)
               .join('  ·  ')
-        : 'Select a station to start listening';
+        : t('player.selectStation');
 
-    const toggleFullscreen = () => {
-        if (document.fullscreenElement) {
-            document.exitFullscreen();
-        } else {
-            document.documentElement.requestFullscreen?.();
-        }
-    };
+    const caption = playerCaption(t, status, error, current);
 
     const iconButton = 'rounded-lg p-1.5 transition-colors disabled:opacity-40';
     const idle = 'text-muted-foreground enabled:hover:text-text';
@@ -172,7 +142,9 @@ export function PlayerBar() {
             {/* Now playing + favorite */}
             <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
                 {current ? (
-                    <StationArt station={current} loading={isLoading} className="h-11 w-11 sm:h-[54px] sm:w-[54px]" />
+                    <button type="button" onClick={() => openNowPlaying(true)} className="shrink-0 rounded-[10px]" aria-label={t('player.openNowPlaying')}>
+                        <StationArt station={current} loading={isLoading} className="h-11 w-11 sm:h-[54px] sm:w-[54px]" />
+                    </button>
                 ) : (
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-primary/15 sm:h-[54px] sm:w-[54px]">
                         <Music className="h-6 w-6 text-primary" aria-hidden="true" />
@@ -248,9 +220,9 @@ export function PlayerBar() {
                             'mt-0.5 max-w-[150px] truncate text-[10px] leading-3 sm:max-w-[320px]',
                             isError ? 'text-danger' : 'text-muted-foreground/70'
                         )}
-                        title={caption()}
+                        title={caption}
                     >
-                        {caption()}
+                        {caption}
                     </p>
                 )}
             </div>
@@ -302,7 +274,7 @@ export function PlayerBar() {
                         </div>
                     )}
                 </div>
-                <button type="button" onClick={toggleFullscreen} className={cn(iconButton, idle)} aria-label={t('player.fullscreen')}>
+                <button type="button" onClick={() => openNowPlaying(true)} disabled={!current} className={cn(iconButton, idle)} aria-label={t('player.openNowPlaying')}>
                     <Maximize className="h-[18px] w-[18px]" />
                 </button>
             </div>
@@ -348,7 +320,7 @@ export function PlayerBar() {
                             {t('player.sleepTimer')}
                             {sleepEndsAt && <span className="text-primary">{formatTime(remainingSleep)}</span>}
                         </p>
-                        <div className="grid grid-cols-4 gap-2">
+                        <div className="grid grid-cols-3 gap-2">
                             {SLEEP_MINUTES.map((minutes) => (
                                 <button
                                     key={String(minutes)}

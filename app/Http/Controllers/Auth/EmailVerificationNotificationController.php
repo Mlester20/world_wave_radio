@@ -23,7 +23,7 @@ class EmailVerificationNotificationController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->withErrors(['email' => 'We could not send the verification email. Please try again later.']);
+            return back()->withErrors(['email' => __('We could not send the verification email. Please try again later.')]);
         }
 
         return back()->with('status', 'verification-link-sent');

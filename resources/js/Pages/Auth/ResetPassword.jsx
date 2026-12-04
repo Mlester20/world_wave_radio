@@ -107,9 +107,10 @@ export default function ResetPassword({ token, email }) {
                         </form>
 
                         <p className="text-center text-sm text-muted-foreground">
-                            <Trans i18nKey="auth.dontHaveAccount" components={{ createOne: <span className="text-primary font-medium hover:underline cursor-pointer" onClick={() => openAuth('register')}>{t('auth.createOne')}</span> }}>
-                                Don't have an account? <createOne>Create one</createOne>
-                            </Trans>
+                            <Trans
+                                i18nKey="auth.dontHaveAccount"
+                                components={{ 1: <button type="button" className="font-medium text-primary hover:underline" onClick={() => openAuth('register')} /> }}
+                            />
                         </p>
                     </div>
                 </AuthCard>

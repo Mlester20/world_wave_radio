@@ -36,7 +36,7 @@ class PasswordResetLinkController extends Controller
 
         // Rate limit: 5/min per IP
         if (RateLimiter::tooManyAttempts('password.reset:'.$request->ip(), 5)) {
-            return back()->withErrors(['email' => 'Too many password reset requests. Please try again later.']);
+            return back()->withErrors(['email' => __('Too many password reset requests. Please try again later.')]);
         }
 
         // We will send the password reset link to this user. Once we have attempted

@@ -4,10 +4,11 @@ const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
     const [theme, setTheme] = useState(() => {
-        if (typeof window !== 'undefined') {
-            return localStorage.getItem('ww:theme') || 'dark';
+        try {
+            return localStorage.getItem('ww:theme') === 'light' ? 'light' : 'dark';
+        } catch {
+            return 'dark';
         }
-        return 'dark';
     });
 
     useEffect(() => {
@@ -17,7 +18,11 @@ export function ThemeProvider({ children }) {
         } else {
             root.classList.remove('dark');
         }
-        localStorage.setItem('ww:theme', theme);
+        try {
+            localStorage.setItem('ww:theme', theme);
+        } catch {
+            // storage blocked: the choice lasts until the page is closed
+        }
     }, [theme]);
 
     const toggleTheme = useCallback(() => {

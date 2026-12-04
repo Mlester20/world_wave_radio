@@ -32,13 +32,16 @@ const en = JSON.parse(readFileSync(localeFile, 'utf8'));
 
 /** Resolve a dotted key to a leaf string in the translation object. */
 function resolve(key) {
-    let node = en;
-    for (const part of key.split('.')) {
-        if (node === null || typeof node !== 'object' || !(part in node)) return false;
-        node = node[part];
-    }
-    return typeof node === 'string';
+    const lookup = (path) => path.split('.').reduce((node, part) => node?.[part], en);
+    // Plural keys exist only as key_one / key_other
+    return typeof lookup(key) === 'string' || typeof lookup(`${key}_other`) === 'string';
 }
+
+/** Every leaf key, as dotted paths. */
+const leaves = (node, prefix = '') =>
+    Object.entries(node).flatMap(([key, value]) =>
+        typeof value === 'object' ? leaves(value, `${prefix}${key}.`) : [`${prefix}${key}`]
+    );
 
 // t('key') / t("key") / t('key', {vars}) — but NOT reset('x'), split(','), post('/x'), obj.t('x').
 // The lookbehind excludes any preceding word character, `$`, `.` or quote.
@@ -82,6 +85,19 @@ if (missing.length > 0) {
     console.error(`✖ ${missing.length} translation key${missing.length === 1 ? '' : 's'} used in code but missing from en.json:`);
     for (const { key, where } of missing) console.error(`  ${key}  (${where})`);
     console.error();
+}
+
+// Every other language must have exactly the English keys
+const localeDir = join(srcDir, 'i18n', 'locales');
+const english = new Set(leaves(en));
+for (const name of readdirSync(localeDir).filter((n) => n.endsWith('.json') && n !== 'en.json')) {
+    const other = new Set(leaves(JSON.parse(readFileSync(join(localeDir, name), 'utf8'))));
+    const absent = [...english].filter((key) => !other.has(key));
+    const extra = [...other].filter((key) => !english.has(key));
+    if (absent.length || extra.length) {
+        failed = true;
+        console.error(`✖ ${name} differs from en.json. Missing: ${absent.join(', ') || 'none'}. Extra: ${extra.join(', ') || 'none'}.`);
+    }
 }
 
 if (failed) process.exit(1);

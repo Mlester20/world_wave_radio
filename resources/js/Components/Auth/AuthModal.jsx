@@ -7,8 +7,10 @@ import { ForgotForm } from './ForgotForm';
 import { ResetForm } from './ResetForm';
 import { VerifyNotice } from './VerifyNotice';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export function AuthModal() {
+    const { t } = useTranslation();
     const { mode, reason, isOpen, close } = useAuthModal();
 
     if (!isOpen || !mode) return null;
@@ -41,7 +43,7 @@ export function AuthModal() {
                     '[@media(max-height:760px)]:my-3 [@media(max-height:760px)]:py-5',
                     mode === 'register' && 'md:max-w-[720px]'
                 )}
-                overlayClassName="bg-background/85 supports-backdrop-filter:backdrop-blur-none"
+                overlayClassName="bg-slate-900/40 dark:bg-background/85 supports-backdrop-filter:backdrop-blur-none"
                 showCloseButton={false}
             >
                 {/* Header — one row: logo, brand block, X far right */}
@@ -53,14 +55,14 @@ export function AuthModal() {
                         <div className="min-w-0">
                             <p className="text-xl font-bold leading-[22px] text-text">WorldWave</p>
                             <p className="text-[9px] font-semibold uppercase leading-[14px] tracking-wide text-muted-foreground">
-                                RADIO WITHOUT BORDERS
+                                {t('app.logoCaption')}
                             </p>
                         </div>
                     </div>
                     <button
                         type="button"
                         className="-mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-text"
-                        aria-label="Close"
+                        aria-label={t('common.close')}
                         onClick={close}
                     >
                         <X className="h-5 w-5" aria-hidden="true" />

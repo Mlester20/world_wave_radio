@@ -33,10 +33,10 @@ export default function Favorites({ requiresVerification }) {
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
                         <Button render={<Link href={route('discover')} />} nativeButton={false} className="w-full sm:w-auto">
                             <Radio className="w-4 h-4 mr-2" />
-                            {t('favorites.goToDiscover') || 'Go to Discover'}
+                            {t('favorites.goToDiscover')}
                         </Button>
                         <Button variant="outline" onClick={() => openAuth('verify')} className="w-full sm:w-auto">
-                            {t('favorites.verifyEmail') || 'Verify Email'}
+                            {t('favorites.verifyEmail')}
                         </Button>
                     </div>
                 </div>
@@ -56,7 +56,7 @@ export default function Favorites({ requiresVerification }) {
                     </p>
                     <Button onClick={() => openAuth('login', t('favorites.loginToSave'))} className="w-full sm:w-auto">
                         <Radio className="w-4 h-4 mr-2" />
-                        {t('favorites.signIn') || 'Sign In'}
+                        {t('favorites.signIn')}
                     </Button>
                 </div>
             </>
@@ -71,7 +71,7 @@ export default function Favorites({ requiresVerification }) {
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-3xl font-bold text-text">{t('favorites.title')}</h1>
-                        <p className="text-muted-foreground mt-1">{allFavorites.length} {allFavorites.length === 1 ? 'station' : 'stations'} saved</p>
+                        <p className="text-muted-foreground mt-1">{t('favorites.count', { count: allFavorites.length })}</p>
                     </div>
                 </div>
 
@@ -80,11 +80,11 @@ export default function Favorites({ requiresVerification }) {
                         <Radio className="w-16 h-16 text-muted-foreground mx-auto mb-6 opacity-50" />
                         <h2 className="text-xl font-medium text-text mb-2">{t('favorites.empty')}</h2>
                         <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                            Start exploring and save stations you love!
+                            {t('favorites.emptyHint')}
                         </p>
                         <Button render={<Link href={route('discover')} />} nativeButton={false} className="w-full sm:w-auto">
                             <Radio className="w-4 h-4 mr-2" />
-                            {t('favorites.goToDiscover') || 'Go to Discover'}
+                            {t('favorites.goToDiscover')}
                         </Button>
                     </div>
                 ) : (

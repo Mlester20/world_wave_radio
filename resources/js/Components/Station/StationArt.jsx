@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
 const TONES = [
-    'bg-orange-400/15 text-orange-300',
-    'bg-pink-400/15 text-pink-300',
-    'bg-indigo-400/20 text-indigo-300',
-    'bg-sky-400/15 text-sky-300',
-    'bg-yellow-600/20 text-yellow-200/80',
-    'bg-purple-400/15 text-purple-300',
+    'bg-orange-400/15 text-orange-700 dark:text-orange-300',
+    'bg-pink-400/15 text-pink-700 dark:text-pink-300',
+    'bg-indigo-400/20 text-indigo-700 dark:text-indigo-300',
+    'bg-sky-400/15 text-sky-700 dark:text-sky-300',
+    'bg-yellow-600/20 text-yellow-800 dark:text-yellow-200/80',
+    'bg-purple-400/15 text-purple-700 dark:text-purple-300',
 ];
 
 /** Frequency parsed from the name ("107.5"), otherwise up to four initials. */

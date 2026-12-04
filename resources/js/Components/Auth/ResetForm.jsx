@@ -41,7 +41,7 @@ export function ResetForm({ onClose }) {
         router.post('/reset-password', data, {
             onSuccess: () => {
                 setIsLoading(false);
-                toast.success(t('auth.password') || 'Password has been reset');
+                toast.success(t('auth.passwordReset'));
                 onClose();
             },
             onError: (serverErrors) => {

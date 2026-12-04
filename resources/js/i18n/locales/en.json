@@ -84,7 +84,12 @@
       "signOut": "Sign out",
       "notReceived": "Didn't receive the email? Check your spam folder or request a new link.",
       "loading": "Loading..."
-    }
+    },
+    "confirmPasswordIntro": "This is a secure area of the application. Please confirm your password before continuing.",
+    "verificationLinkSent": "A new verification link has been sent to your email address.",
+    "passwordReset": "Your password has been reset.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "discover": {
     "title": "Featured & Live Stations",
@@ -127,7 +132,14 @@
     "showing": "Showing {{from}}–{{to}} of {{total}} stations",
     "bitrateChip": "{{bitrate}} kbps+",
     "showingLive": "Showing {{from}}–{{to}} of {{total}} live stations",
-    "sortVotes": "Most voted"
+    "sortVotes": "Most voted",
+    "titleAll": "All Stations",
+    "titleSearch": "Results for “{{query}}”",
+    "titleCountry": "Stations in {{country}}",
+    "titleTag": "{{tag}} Stations",
+    "titleTagCountry": "{{tag}} Stations in {{country}}",
+    "pagination": "Pagination",
+    "loading": "Loading stations"
   },
   "player": {
     "play": "Play",
@@ -161,7 +173,10 @@
     "tryAnother": "Try another station",
     "noStationPlaying": "No station playing",
     "collapse": "Collapse",
-    "queueEmpty": "Play a station to add it to the queue."
+    "queueEmpty": "Play a station to add it to the queue.",
+    "selectStation": "Select a station to start listening",
+    "openNowPlaying": "Open Now Playing",
+    "closeNowPlaying": "Close Now Playing"
   },
   "sidebar": {
     "discover": "Discover",
@@ -181,7 +196,18 @@
     "themeToggle": "Toggle theme",
     "language": "Language",
     "signIn": "Sign In",
-    "signUp": "Sign Up"
+    "signUp": "Sign Up",
+    "suggestStations": "Stations",
+    "suggestCountries": "Countries",
+    "suggestGenres": "Genres",
+    "searchFor": "Search stations for “{{query}}”",
+    "openMenu": "Open menu",
+    "userMenu": "User menu",
+    "profile": "Profile",
+    "verifyEmail": "Verify Email",
+    "signOut": "Sign Out",
+    "lightTheme": "Switch to light theme",
+    "darkTheme": "Switch to dark theme"
   },
   "stationCard": {
     "play": "Play",
@@ -200,7 +226,10 @@
     "verifyToSave": "Verify your email to save favorites",
     "signIn": "Sign In",
     "goToDiscover": "Go to Discover",
-    "verifyEmail": "Verify Email"
+    "verifyEmail": "Verify Email",
+    "count_one": "{{count}} station saved",
+    "count_other": "{{count}} stations saved",
+    "emptyHint": "Tap the heart on any station to keep it here."
   },
   "recentlyPlayed": {
     "title": "Recently Played",
@@ -208,7 +237,10 @@
     "clearHistory": "Clear history",
     "loginToView": "Sign in to view your listening history",
     "signIn": "Sign In",
-    "goToDiscover": "Go to Discover"
+    "goToDiscover": "Go to Discover",
+    "count_one": "{{count}} station",
+    "count_other": "{{count}} stations",
+    "emptyHint": "Stations you play will appear here automatically."
   },
   "toast": {
     "addedToFavorites": "Added to favorites",
@@ -224,7 +256,10 @@
     "unauthorized": "Please sign in to continue.",
     "forbidden": "You don't have permission to do that.",
     "notFound": "The requested resource was not found.",
-    "validation": "Please check your input and try again."
+    "validation": "Please check your input and try again.",
+    "boundaryTitle": "Something went wrong",
+    "boundaryMessage": "This page could not be shown.",
+    "boundaryRetry": "Try again"
   },
   "profile": {
     "title": "Profile",

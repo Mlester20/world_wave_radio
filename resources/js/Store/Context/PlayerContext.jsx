@@ -185,7 +185,7 @@ export function PlayerProvider({ children }) {
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
-            if (!current || document.querySelector('[role="dialog"]')) return;
+            if (!current || document.querySelector('[role="dialog"]:not([data-now-playing])')) return;
             if (e.target.closest?.('input, textarea, select, button, a, summary, [contenteditable="true"], [role="button"], [role="checkbox"], [role="slider"], [role="menuitem"]')) return;
 
             e.preventDefault(); // don't scroll the page
