@@ -36,16 +36,8 @@ jobs:
         run: cp .env.example .env
 
       - name: Configure .env for MySQL
-        run: |
-          sed -i 's/DB_CONNECTION=sqlite/DB_CONNECTION=mysql/' .env
-          sed -i 's/# DB_HOST=127.0.0.1/DB_HOST=127.0.0.1/' .env
-          sed -i 's/# DB_PORT=3306/DB_PORT=3306/' .env
-          sed -i 's/# DB_DATABASE=laravel/DB_DATABASE=world_wave_radio_db/' .env
-          sed -i 's/# DB_USERNAME=root/DB_USERNAME=root/' .env
-          sed -i 's/# DB_PASSWORD=/DB_PASSWORD=password/' .env
-          sed -i 's/SESSION_DRIVER=database/SESSION_DRIVER=database/' .env
-          sed -i 's/QUEUE_CONNECTION=database/QUEUE_CONNECTION=database/' .env
-          sed -i 's/CACHE_STORE=database/CACHE_STORE=database/' .env
+        # .env.example already points at MySQL; only the CI password is missing
+        run: sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=password/' .env
 
       - name: Generate app key
         run: php artisan key:generate
@@ -65,7 +57,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install npm dependencies

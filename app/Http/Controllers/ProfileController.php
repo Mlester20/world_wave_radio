@@ -31,13 +31,27 @@ class ProfileController extends Controller
     {
         $request->user()->fill($request->validated());
 
-        if ($request->user()->isDirty('email')) {
+        $emailChanged = $request->user()->isDirty('email');
+
+        if ($emailChanged) {
             $request->user()->email_verified_at = null;
         }
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit');
+        // The new address is already saved, so a mail failure is only reported
+        $mailFailed = false;
+
+        if ($emailChanged) {
+            try {
+                $request->user()->sendEmailVerificationNotification();
+            } catch (\Throwable $e) {
+                report($e);
+                $mailFailed = true;
+            }
+        }
+
+        return Redirect::route('profile.edit')->with('verificationFailed', $mailFailed);
     }
 
     /**

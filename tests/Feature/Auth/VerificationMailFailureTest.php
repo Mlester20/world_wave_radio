@@ -49,6 +49,34 @@ class VerificationMailFailureTest extends TestCase
         $this->assertAuthenticatedAs(User::sole());
     }
 
+    public function test_changing_the_email_sends_a_new_verification_link(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch('/profile', ['name' => $user->name, 'email' => $user->email]);
+        Notification::assertNothingSent();
+
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => $user->name, 'email' => 'new@example.com'])
+            ->assertSessionHas('verificationFailed', false);
+
+        Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    public function test_the_new_email_is_kept_when_the_link_cannot_be_sent(): void
+    {
+        $this->breakMail();
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => $user->name, 'email' => 'new@example.com'])
+            ->assertRedirect('/profile')
+            ->assertSessionHas('verificationFailed', true);
+
+        $this->assertSame('new@example.com', $user->refresh()->email);
+    }
+
     public function test_resend_reports_a_mail_failure(): void
     {
         $this->breakMail();

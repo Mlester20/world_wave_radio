@@ -1,4 +1,4 @@
-import { Search, LayoutGrid, List, Moon, Sun, ChevronDown, User, LogOut, ShieldCheck, Menu } from 'lucide-react';
+import { Search, LayoutGrid, List, Moon, Sun, ChevronDown, User, LogOut, ShieldCheck, Menu, Check } from 'lucide-react';
 import { Link, usePage, router } from '@inertiajs/react';
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
@@ -13,15 +13,20 @@ const IS_APPLE =
     (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || '') ||
         /Mac/.test(navigator.userAgent || ''));
 
+/** Add a language here once its locale file exists in i18n/locales. */
+const LANGUAGES = [{ code: 'en', label: 'English' }];
+
 export function Topbar({ onMenuClick }) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { auth } = usePage().props;
     const page = usePage();
     const { open: openAuth } = useAuthModal();
     const { theme, toggleTheme } = useTheme();
     const [searchQuery, setSearchQuery] = useState('');
     const [showUserMenu, setShowUserMenu] = useState(false);
-    const [language, setLanguage] = useState('en');
+    const [showLanguageMenu, setShowLanguageMenu] = useState(false);
+    const languageMenuRef = useRef(null);
+    const language = (i18n.resolvedLanguage || 'en').slice(0, 2);
     const searchRef = useRef(null);
     const userMenuRef = useRef(null);
 
@@ -37,6 +42,7 @@ export function Topbar({ onMenuClick }) {
         }
         if (e.key === 'Escape') {
             setShowUserMenu(false);
+            setShowLanguageMenu(false);
         }
     };
 
@@ -49,6 +55,9 @@ export function Topbar({ onMenuClick }) {
         const handleClickOutside = (e) => {
             if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
                 setShowUserMenu(false);
+            }
+            if (languageMenuRef.current && !languageMenuRef.current.contains(e.target)) {
+                setShowLanguageMenu(false);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
@@ -103,23 +112,25 @@ export function Topbar({ onMenuClick }) {
             </form>
 
             <div className="flex items-center gap-2 xl:gap-4">
-                <div className="flex h-11 items-center gap-1 rounded-lg border border-border bg-card px-1">
-                    {[['grid', LayoutGrid, 'topbar.gridView'], ['list', List, 'topbar.listView']].map(([mode, Icon, label]) => (
-                        <button
-                            key={mode}
-                            type="button"
-                            onClick={() => handleViewModeChange(mode)}
-                            className={cn(
-                                'flex h-9 w-9 items-center justify-center rounded-md transition-colors',
-                                viewMode === mode ? 'bg-surface-2 text-primary' : 'text-muted-foreground hover:text-text'
-                            )}
-                            aria-label={t(label)}
-                            aria-pressed={viewMode === mode}
-                        >
-                            <Icon className="h-[18px] w-[18px]" />
-                        </button>
-                    ))}
-                </div>
+                {isDiscover && (
+                    <div className="hidden h-11 shrink-0 items-center gap-1 rounded-lg border border-border bg-card px-1 sm:flex">
+                        {[['grid', LayoutGrid, 'topbar.gridView'], ['list', List, 'topbar.listView']].map(([mode, Icon, label]) => (
+                            <button
+                                key={mode}
+                                type="button"
+                                onClick={() => handleViewModeChange(mode)}
+                                className={cn(
+                                    'flex h-9 w-9 items-center justify-center rounded-md transition-colors',
+                                    viewMode === mode ? 'bg-surface-2 text-primary' : 'text-muted-foreground hover:text-text'
+                                )}
+                                aria-label={t(label)}
+                                aria-pressed={viewMode === mode}
+                            >
+                                <Icon className="h-[18px] w-[18px]" />
+                            </button>
+                        ))}
+                    </div>
+                )}
 
                 <button
                     type="button"
@@ -132,28 +143,35 @@ export function Topbar({ onMenuClick }) {
 
                 <span className="hidden h-7 w-px bg-border md:block" aria-hidden="true" />
 
-                <div className="relative">
+                <div className="relative" ref={languageMenuRef}>
                     <button
-                        onClick={() => setShowUserMenu(!showUserMenu)}
+                        type="button"
+                        onClick={() => setShowLanguageMenu((open) => !open)}
                         className="hidden items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-surface-2 hover:text-text md:flex"
                         aria-label={t('topbar.language')}
-                        aria-expanded={false}
+                        aria-expanded={showLanguageMenu}
                     >
                         <span className="font-medium uppercase">{language}</span>
                         <ChevronDown className="w-3.5 h-3.5" />
                     </button>
-                    {false && (
-                        <div className="absolute right-0 top-full mt-2 bg-surface border border-border rounded-lg shadow-lg py-1 min-w-[120px] z-50">
-                            {['en', 'fil'].map((lang) => (
+                    {showLanguageMenu && (
+                        <div className="absolute right-0 top-full z-50 mt-2 min-w-[140px] rounded-lg border border-border bg-surface py-1 shadow-lg">
+                            {LANGUAGES.map(({ code, label }) => (
                                 <button
-                                    key={lang}
-                                    onClick={() => setLanguage(lang)}
+                                    key={code}
+                                    type="button"
+                                    onClick={() => {
+                                        i18n.changeLanguage(code);
+                                        setShowLanguageMenu(false);
+                                    }}
                                     className={cn(
-                                        'w-full px-4 py-2 text-sm text-left transition-colors',
-                                        language === lang ? 'bg-primary-soft text-primary' : 'text-muted-foreground hover:text-text hover:bg-surface-2'
+                                        'flex w-full items-center justify-between gap-4 px-4 py-2 text-left text-sm transition-colors',
+                                        language === code ? 'text-primary' : 'text-muted-foreground hover:bg-surface-2 hover:text-text'
                                     )}
+                                    aria-pressed={language === code}
                                 >
-                                    {lang.toUpperCase()}
+                                    {label}
+                                    {language === code && <Check className="h-4 w-4" aria-hidden="true" />}
                                 </button>
                             ))}
                         </div>

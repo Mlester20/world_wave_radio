@@ -247,6 +247,8 @@ class RadioBrowserService
             'url_resolved' => $stream,
             'stream_url' => $stream,
             'favicon' => ($row['favicon'] ?? '') ?: null,
+            // Community-supplied, so only web addresses are passed on
+            'homepage' => preg_match('#^https?://#i', $row['homepage'] ?? '') ? $row['homepage'] : null,
             'frequency' => preg_match('/\b\d{2,3}(\.\d)?\b/', $name, $match) ? $match[0] : null,
             'tags' => $row['tags'] ?? '',
             'country' => $row['country'] ?? '',

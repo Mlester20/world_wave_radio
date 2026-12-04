@@ -145,6 +145,7 @@
     "queue": "Queue",
     "nowPlaying": "Now Playing",
     "fullscreen": "Fullscreen",
+    "more": "More controls",
     "streamingQuality": "Streaming in high quality",
     "connecting": "Connecting…",
     "buffering": "Buffering…",
@@ -189,7 +190,8 @@
     "unfavorite": "Remove from favorites",
     "bitrateCodec": "{{bitrate}} kbps · {{codec}}",
     "language": "{{lang1}} / {{lang2}}",
-    "live": "LIVE"
+    "live": "LIVE",
+    "website": "Open station website"
   },
   "favorites": {
     "title": "Your Favorites",

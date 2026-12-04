@@ -2,12 +2,14 @@ import { useForm, usePage } from '@inertiajs/react';
 import { Mail, User, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AuthField } from '@/Components/Auth/AuthField';
+import { useAuthModal } from '@/Store/Context/AuthModalContext';
 import ProfileCard from './ProfileCard';
 import SaveRow from './SaveRow';
 
 export default function UpdateProfileInformationForm() {
     const { t } = useTranslation();
     const user = usePage().props.auth.user;
+    const { open: openAuth } = useAuthModal();
 
     const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
         name: user.name,
@@ -16,7 +18,13 @@ export default function UpdateProfileInformationForm() {
 
     const submit = (e) => {
         e.preventDefault();
-        patch(route('profile.update'), { preserveScroll: true });
+        patch(route('profile.update'), {
+            preserveScroll: true,
+            onSuccess: (page) => {
+                const saved = page.props.auth.user;
+                if (saved.email !== user.email && !saved.email_verified) openAuth('verify');
+            },
+        });
     };
 
     return (
